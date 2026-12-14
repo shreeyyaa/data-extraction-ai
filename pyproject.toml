@@ -1,0 +1,12 @@
+[project]
+name = "data-extraction-ai"
+version = "0.1.0"
+description = "AI-powered document data extraction (BERT + PaddleOCR)"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

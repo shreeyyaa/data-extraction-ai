@@ -1,0 +1,8 @@
+# Heavy ML / OCR / UI dependencies (install only when running real inference)
+-r requirements.txt
+torch>=2.3
+transformers>=4.44
+paddlepaddle>=3.0
+paddleocr>=2.8
+gradio>=4.40
+httpx>=0.27

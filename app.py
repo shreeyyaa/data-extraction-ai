@@ -1,0 +1,18 @@
+"""Hugging Face Spaces entrypoint (Gradio SDK)."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent / "src"))
+
+from data_extraction_ai.config import get_settings  # noqa: E402
+from data_extraction_ai.logging_config import setup_logging  # noqa: E402
+from data_extraction_ai.pipeline import ExtractionPipeline  # noqa: E402
+from data_extraction_ai.ui.app import build_ui  # noqa: E402
+
+settings = get_settings()
+setup_logging(settings.log_level)
+demo = build_ui(ExtractionPipeline.from_settings(settings))
+
+if __name__ == "__main__":
+    demo.launch()
