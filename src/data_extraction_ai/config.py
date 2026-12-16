@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # OCR
     ocr_lang: str = "en"
     ocr_use_gpu: bool = False
+    ocr_version: str = "PP-OCRv5"  # PaddleOCR 3.x model family
 
     # Models: local directories holding fine-tuned HF checkpoints. Never auto-downloaded.
     classifier_path: Path | None = None

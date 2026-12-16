@@ -8,11 +8,11 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 from data_extraction_ai.config import get_settings  # noqa: E402
 from data_extraction_ai.logging_config import setup_logging  # noqa: E402
 from data_extraction_ai.pipeline import ExtractionPipeline  # noqa: E402
-from data_extraction_ai.ui.app import build_ui  # noqa: E402
+from data_extraction_ai.ui.app import build_ui, launch_kwargs  # noqa: E402
 
 settings = get_settings()
 setup_logging(settings.log_level)
-demo = build_ui(ExtractionPipeline.from_settings(settings))
+demo = build_ui(ExtractionPipeline.from_settings(settings), settings)
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(**launch_kwargs(settings))

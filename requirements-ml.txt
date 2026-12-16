@@ -1,8 +1,10 @@
 # Heavy ML / OCR / UI dependencies (install only when running real inference)
 -r requirements.txt
-torch>=2.3
-transformers>=4.44
+torch>=2.6  # minimum required by transformers 5
+torchvision>=0.21  # LayoutLMv3 image processor
+transformers>=5.20,<6  # the model was saved with 5.20.2 (processor_config.json)
 paddlepaddle>=3.0
-paddleocr>=2.8
-gradio>=4.40
+paddleocr>=3.0,<4
+gradio>=6.0
+pypdfium2>=4.30
 httpx>=0.27

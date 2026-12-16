@@ -4,8 +4,38 @@ __pycache__/
 .pytest_cache/
 .env
 logs/
+# model files are hosted on Hugging Face; only our preprocessing settings are committed
 models/*
 !models/.gitkeep
-data/*
+!models/deai_layoutlmv3/
+models/deai_layoutlmv3/*
+!models/deai_layoutlmv3/deai_preprocessing.json
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+data/**
+!data/**/
+!data/**/.gitkeep
 !data/.gitkeep
 *.egg-info/
+
+# secrets
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+
+# other environments, tool folders and temporary files
+venv/
+.ipynb_checkpoints/
+.gradio/
+.claude/
+.vscode/
+build/
+dist/
+*.log
+*.tmp
