@@ -10,6 +10,7 @@ from pathlib import Path
 
 from ..config import Settings, get_settings
 from ..logging_config import get_logger, setup_logging
+from ..models.fetch import prepare_models
 from ..pipeline import ExtractionPipeline
 from . import render, service
 from .theme import CSS, FORCE_DARK_JS
@@ -311,6 +312,7 @@ def build_ui(pipeline: ExtractionPipeline, settings: Settings | None = None):
 def main() -> None:
     settings = get_settings()
     setup_logging(settings.log_level)
+    prepare_models(settings)
     build_ui(ExtractionPipeline.from_settings(settings), settings).launch(
         server_name="0.0.0.0", server_port=7860, **launch_kwargs(settings))
 

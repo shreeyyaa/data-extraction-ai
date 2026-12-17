@@ -9,6 +9,7 @@ from PIL import Image, UnidentifiedImageError
 from .. import __version__
 from ..config import Settings, get_settings
 from ..logging_config import get_logger, setup_logging
+from ..models.fetch import prepare_models
 from ..pipeline import ExtractionPipeline, ModelsNotLoadedError
 from ..schemas import ExtractionResult, HealthResponse
 
@@ -21,6 +22,8 @@ def create_app(settings: Settings | None = None, pipeline: ExtractionPipeline | 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if pipeline is None:
+            prepare_models(settings)
         app.state.pipeline = pipeline or ExtractionPipeline.from_settings(settings)
         log.info("%s v%s started", settings.app_name, __version__)
         yield

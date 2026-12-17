@@ -1,0 +1,21 @@
+# Requirements for a Hugging Face Gradio Space (CPU hardware). Copy this file to the Space as requirements.txt.
+# Pins are the versions the project was tested with locally on Python 3.12 (Windows, CPU). The Space installs
+# Linux wheels of the same versions; they have not been installed on a Space yet.
+# gradio is not listed: the Space installs it from `sdk_version` in the Space README.
+
+# CPU-only PyTorch (the default PyPI build for Linux pulls several GB of CUDA libraries)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+torchvision==0.26.0+cpu
+transformers==5.27.1
+
+# OCR
+paddlepaddle==3.2.0
+paddleocr==3.8.0
+
+# application
+pydantic>=2.7
+pydantic-settings>=2.3
+pillow>=10.3
+numpy>=1.26,<2.4
+pypdfium2>=4.30

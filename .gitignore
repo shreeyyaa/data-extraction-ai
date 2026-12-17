@@ -4,7 +4,8 @@ __pycache__/
 .pytest_cache/
 .env
 logs/
-# model files are hosted on Hugging Face; only our preprocessing settings are committed
+*.zip
+# model weights are distributed as a GitHub Release ZIP, never committed; only the preprocessing settings are
 models/*
 !models/.gitkeep
 !models/deai_layoutlmv3/
