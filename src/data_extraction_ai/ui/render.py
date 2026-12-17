@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .service import COMPLETED, FAILED, PROCESSING, STAGES, WAITING, norm_label
+from .service import COMPLETED, FAILED, PROCESSING, HIDDEN_STAGES, STAGES, WAITING, norm_label
 
 ICON_DIR = Path(__file__).parent / "assets" / "icons"
 STATUS_LABEL = {WAITING: "Waiting", PROCESSING: "Processing", COMPLETED: "Completed", FAILED: "Failed"}
@@ -32,20 +32,25 @@ def icon(name: str, cls: str = "") -> str:
     return f'<span class="ic {cls}" aria-hidden="true">{svg}</span>'
 
 
+def panel_head(icon_name: str, title: str, subtitle: str) -> str:
+    return (f'<div class="panel-head"><span class="tile">{icon(icon_name)}</span>'
+            f'<div><div class="t">{escape(title)}</div><div class="s">{escape(subtitle)}</div></div></div>')
+
+
 def header(status: dict[str, bool]) -> str:
     def pill(name: str, ok: bool, good: str, bad: str) -> str:
         return (f'<span class="pill {"on" if ok else "off"}"><i class="dot"></i>'
                 f"{name}<b>{good if ok else bad}</b></span>")
 
-    ready = status["ocr"] and status["classifier"] and status["ner"]
+    ready = status["ocr"] and status["ner"]
     return (
         '<div class="topbar">'
         f'<div class="brand"><span class="logo">{icon("sparkles")}</span>'
-        '<span>DataExtraction <em>AI</em></span></div>'
-        '<div class="ws-title">Document Extraction</div>'
+        '<span class="name">DataExtraction <em>AI</em>'
+        '<small>Smart Document Intelligence</small></span></div>'
+        f'<div class="ws-title">{icon("home")}Document Extraction</div>'
         f'<div class="pills" title="{"All components available" if ready else "Some components unavailable"}">'
         + pill("PaddleOCR", status["ocr"], "Installed", "Not installed")
-        + pill("Classifier", status["classifier"], "Configured", "Not configured")
         + pill("NER", status["ner"], "Configured", "Not configured")
         + "</div></div>"
     )
@@ -53,7 +58,7 @@ def header(status: dict[str, bool]) -> str:
 
 def pipeline(stages: dict[str, tuple[str, str]]) -> str:
     rows = []
-    for n, (key, title, subtitle) in enumerate(STAGES, 1):
+    for n, (key, title, subtitle) in enumerate((x for x in STAGES if x[0] not in HIDDEN_STAGES), 1):
         status, note = stages.get(key, (WAITING, ""))
         mark = icon(STATUS_ICON[status], "spin" if status == PROCESSING else "") if status in STATUS_ICON else ""
         rows.append(
@@ -65,8 +70,8 @@ def pipeline(stages: dict[str, tuple[str, str]]) -> str:
             f'<div class="note">{escape(note)}</div></div>'
             f'<div class="badge">{mark}{STATUS_LABEL[status]}</div></li>'
         )
-    return ('<div class="panel-head">AI Processing Pipeline</div>'
-            f'<ol class="pipeline" aria-live="polite">{"".join(rows)}</ol>')
+    return (panel_head("zap", "AI Processing Pipeline", "Real-time document analysis workflow")
+            + f'<ol class="pipeline" aria-live="polite">{"".join(rows)}</ol>')
 
 
 def notice(kind: str, messages: list[str]) -> str:
@@ -101,6 +106,8 @@ def preview(image: Image.Image | None, zoom: int, name: str = "") -> str:
 
 
 def document_type_card(document_type: dict | None, ran: bool) -> str:
+    if not document_type:
+        return ""  # no classifier is configured: there is nothing to show, so no empty card
     if document_type:
         score = f'<span class="conf">{document_type["score"]:.1%} confidence</span>'
         return (f'<div class="doctype"><div class="k">Document type</div>'
@@ -118,7 +125,8 @@ def field_info(field: dict | None, has_result: bool, supported: bool = True) -> 
     if field["edited"]:
         return "Edited by you"
     if field.get("derived_from"):
-        parts = ["Read from the total amount text"]
+        parts = ["Read from the amount in words" if field["derived_from"] == "total_words"
+                 else "Read from the total amount text"]
     else:
         parts = [f"Confidence {field['confidence']:.1%}"]
     if field.get("page", 1) and field.get("page", 1) > 1:

@@ -1,6 +1,7 @@
 """Workspace UI tests. Fake OCR/model objects stand in for the real backend (test doubles only)."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -284,4 +285,27 @@ def test_app_entrypoint_launch_arguments():
     from data_extraction_ai.ui.app import launch_kwargs
 
     kw = launch_kwargs(Settings(_env_file=None))
-    assert kw["max_file_size"] == "10mb" and "--violet" in kw["css"] and "theme" in kw
+    assert kw["max_file_size"] == "10mb" and "--teal" in kw["css"] and "violet" not in kw["css"] and "theme" in kw
+
+
+@pytest.mark.parametrize("with_classifier", [False, True])
+def test_no_classifier_in_the_rendered_ui(ui, tmp_path, with_classifier):
+    """What the browser is served (the built Gradio config) and every streamed pipeline update."""
+    pipe = ExtractionPipeline(OCR(), Classifier() if with_classifier else None, Extractor())
+    demo, fns = ui(pipe)
+    served = json.dumps(demo.get_config_file(), default=str)
+    assert "Classifier" not in served and "BERT Classifier" not in served
+    for shown in ("Document Input", "PaddleOCR", "BERT NER", "Structured Data"):
+        assert shown in served
+    state = _state()
+    fns["add_files"]([make_image(tmp_path / "inv.png")], state)
+    for out in fns["extract"](state):
+        assert "Classifier" not in out[1] and out[1].count("data-stage") == 4
+
+
+def test_header_and_pipeline_html_have_no_classifier():
+    header = render.header({"ocr": True, "classifier": False, "ner": True})
+    assert "Classifier" not in header and len(re.findall(r'class="pill ', header)) == 2
+    html = render.pipeline(service.RunState().stages)
+    assert "Classifier" not in html
+    assert re.findall(r'data-stage="(\w+)"', html) == ["input", "ocr", "ner", "structured"]

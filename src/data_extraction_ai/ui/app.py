@@ -45,7 +45,6 @@ def _settings_html(s: Settings) -> str:
         ("OCR language", s.ocr_lang), ("OCR on GPU", "yes" if s.ocr_use_gpu else "no"), ("Device", s.device),
         ("Max sub-tokens", s.max_length), ("Upload limit", f"{s.max_upload_mb} MB"),
         ("Page limit (PDF)", service.MAX_PAGES),
-        ("Classifier path", s.classifier_path or "not set (DEAI_CLASSIFIER_PATH)"),
         ("NER path", s.ner_path or "not set (DEAI_NER_PATH)"),
     ]
     body = "".join(f"<tr><th>{escape(k)}</th><td>{escape(str(v))}</td></tr>" for k, v in rows)
@@ -102,13 +101,7 @@ def build_ui(pipeline: ExtractionPipeline, settings: Settings | None = None):
             run, fields = service.RunState(), None
         else:
             run, fields = entry["run"], entry["fields"]
-        notes = []
-        if entry is None and doc is not None and not (pipeline.classifier or pipeline.extractor):
-            notes.append("No fine-tuned BERT models are configured: extraction will run OCR only.")
-        elif entry is not None and run.done and not run.errors and not (run.classifier_ran or run.ner_ran):
-            notes.append("OCR finished. No invoice fields were extracted: configure DEAI_NER_PATH / "
-                         "DEAI_CLASSIFIER_PATH with fine-tuned checkpoints.")
-        notice = render.notice("error", run.errors) + render.notice("info", notes)
+        notice = render.notice("error", run.errors)
         finished = entry is not None and run.done
         payload = ""
         if finished:
@@ -218,9 +211,10 @@ def build_ui(pipeline: ExtractionPipeline, settings: Settings | None = None):
         with gr.Column(visible=False, elem_classes="glass") as settings_panel:
             gr.HTML(_settings_html(settings), padding=False)
 
-        with gr.Row(elem_id="workspace", equal_height=False):
-            with gr.Column(scale=10, min_width=330, elem_classes="glass"):
-                gr.HTML('<div class="panel-head">Document Input</div>', padding=False)
+        with gr.Row(elem_id="workspace", equal_height=True):
+            with gr.Column(scale=10, min_width=330, elem_classes="glass", elem_id="col-input"):
+                gr.HTML(render.panel_head("cloud-upload", "Document Input", "Upload your document (PDF, PNG, JPG, JPEG)"),
+                        padding=False)
                 drop = gr.File(file_count="multiple", file_types=list(service.SUPPORTED_EXTENSIONS),
                                show_label=False, elem_id="drop-zone", height=160)
                 browse = gr.UploadButton("Browse Files", file_count="multiple",
@@ -242,15 +236,16 @@ def build_ui(pipeline: ExtractionPipeline, settings: Settings | None = None):
                     remove = gr.Button("Remove", icon=render.icon_path("x"), elem_id="remove-button", size="sm")
                 preview = gr.HTML(render.preview(None, 100), padding=False)
 
-            with gr.Column(scale=9, min_width=300, elem_classes="glass"):
+            with gr.Column(scale=9, min_width=300, elem_classes="glass", elem_id="col-pipeline"):
                 stages = gr.HTML(render.pipeline(service.initial_stages(pipeline)), padding=False)
                 start = gr.Button("Start Extraction", variant="primary", interactive=False,
                                   icon=render.icon_path("play"), elem_id="start-button")
                 clear = gr.Button("Clear workspace", icon=render.icon_path("rotate-ccw"), elem_id="clear-button")
                 notice = gr.HTML(padding=False)
 
-            with gr.Column(scale=11, min_width=340, elem_classes="glass"):
-                gr.HTML('<div class="panel-head">Extraction Results</div>', padding=False)
+            with gr.Column(scale=11, min_width=340, elem_classes="glass", elem_id="col-results"):
+                gr.HTML(render.panel_head("chart-column", "Extraction Results", "Extracted information from your document"),
+                        padding=False)
                 doctype = gr.HTML(render.document_type_card(None, False), padding=False)
                 boxes = {}
                 for section, title in (("details", "Invoice details"), ("amounts", "Amounts")):
